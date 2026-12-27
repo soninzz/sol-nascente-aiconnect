@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Livraria Sebo Sol Nascente — Londrina</title>
+<title>Sol Nascente Used Bookstore — Londrina</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
@@ -165,7 +165,7 @@
     .topbar{height:64px;padding:0 16px}
     .logo .l1{font-size:17px}.logo .l2{font-size:7.5px}
     .lbl{font-size:9px}
-    .topbar .right{display:none}
+    #topRight{display:none}
     .tabs{top:calc(50% - var(--H)/2 - 70px);max-width:96vw;overflow-x:auto}
     .tabs button{padding:0 7px}
     .cap-title{font-size:24px}
@@ -187,13 +187,16 @@
 
 <header class="topbar">
   <span class="box lbl left">Londrina / PR</span>
-  <div class="logo"><span class="l1">☀ SOL NASCENTE</span><span class="l2">LIVRARIA SEBO</span></div>
-  <span class="lbl right">Usados &amp; Seminovos</span>
+  <div class="logo"><span class="l1">☀ SOL NASCENTE</span><span class="l2" data-i18n="logoSub">USED BOOKSTORE</span></div>
+  <span class="right" style="display:flex;gap:14px;align-items:center">
+    <span class="lbl" id="topRight">Used &amp; Like New</span>
+    <button class="box lbl" id="langToggle" aria-label="Switch language / Trocar idioma">EN / PT</button>
+  </span>
 </header>
 
-<nav class="tabs" id="tabs" aria-label="Gêneros"><span class="indicator" id="tabInd"></span></nav>
+<nav class="tabs" id="tabs" aria-label="Genres" id="tabsNav"><span class="indicator" id="tabInd"></span></nav>
 
-<section class="shelf" id="shelf" aria-label="Prateleira de livros">
+<section class="shelf" id="shelf" aria-label="Book shelf" id="shelfLabel">
   <div class="stage" id="stage"></div>
 </section>
 
@@ -203,31 +206,31 @@
   <div class="mask cap-price" id="capPrice"></div>
 </div>
 
-<button class="arrow prev" id="prev" aria-label="Livro anterior">
+<button class="arrow prev" id="prev" aria-label="Previous book">
   <svg viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M5 1 L1 5 L5 9 M1 5 H17"/></svg>
 </button>
-<button class="arrow next" id="next" aria-label="Próximo livro">
+<button class="arrow next" id="next" aria-label="Next book">
   <svg viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M13 1 L17 5 L13 9 M17 5 H1"/></svg>
 </button>
 
 <footer class="footer">
   <span class="lbl">© Livraria Sebo Sol Nascente</span>
-  <span class="lbl">Pergunte ao chat no canto →</span>
+  <span class="lbl" id="footRight">Ask the chat in the corner →</span>
 </footer>
 
-<div class="fallback" id="fallback">Não conseguimos carregar o catálogo agora.<br>Pergunte ao chat no canto da tela — ele consulta a loja por você.</div>
+<div class="fallback" id="fallback"></div>
 
-<div class="detail" id="detail" role="dialog" aria-modal="true" aria-label="Detalhes do livro">
-  <div class="dlogo"><span class="logo"><span class="l1">☀ SOL NASCENTE</span><span class="l2">LIVRARIA SEBO</span></span></div>
-  <button class="box lbl close" id="dClose">Fechar / ✕</button>
+<div class="detail" id="detail" role="dialog" aria-modal="true" aria-label="Book details">
+  <div class="dlogo"><span class="logo"><span class="l1">☀ SOL NASCENTE</span><span class="l2" data-i18n="logoSub">USED BOOKSTORE</span></span></div>
+  <button class="box lbl close" id="dClose">Close / ✕</button>
   <div class="dcol" id="dCol">
     <div class="mask"><span class="lbl d-sub" id="dSub"></span></div>
     <div class="mask"><span class="d-title" id="dTitle"></span></div>
     <div class="mask"><span class="lbl d-meta" id="dMeta"></span></div>
     <div class="mask"><span class="d-desc" id="dDesc"></span></div>
     <div class="mask"><span class="d-btns">
-      <button class="d-btn lbl" id="dAsk">Perguntar ao chat se compensa</button>
-      <button class="d-btn solid lbl" id="dReserve">Reservar pelo chat</button>
+      <button class="d-btn lbl" id="dAsk">Ask the chat if it's worth it</button>
+      <button class="d-btn solid lbl" id="dReserve">Reserve via chat</button>
     </span></div>
     <div class="d-note" id="dNote"></div>
   </div>
@@ -241,7 +244,7 @@
 </svg>
 
 <div class="cursor" id="cursor" aria-hidden="true">
-  <div class="ring"></div><div class="dot"></div><div class="clabel">ABRIR</div>
+  <div class="ring"></div><div class="dot"></div><div class="clabel" id="cursorLabel">OPEN</div>
 </div>
 
 <aiconnect-chat variant="popup" mcp="/api/mcp"
@@ -254,6 +257,53 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const brl = v => Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const palette = ["#6b4226","#37505c","#5c374c","#2e5339","#7a3b2e","#3d348b","#8a6d1d","#274156","#713f12","#164e63","#581c87","#365314"];
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let lang = localStorage.getItem("sol-nascente-lang") || "en";
+const GENRE_EN = {"clássico brasileiro":"Brazilian classic","fantasia":"fantasy","tecnologia":"technology",
+  "finanças":"finance","não ficção":"nonfiction","autoajuda":"self-help","contos":"short stories",
+  "distopia":"dystopia","ficção":"fiction","ficção contemporânea":"contemporary fiction",
+  "infantojuvenil":"children & YA","realismo mágico":"magical realism"};
+const COND_EN = {"seminovo":"like new","usado - bom estado":"used - good condition",
+  "usado - marcas de uso":"used - wear marks","novo":"new"};
+const genreName = g => lang==="en" ? (GENRE_EN[g]||g) : g;
+const condName = c => lang==="en" ? (COND_EN[c]||c) : c;
+const STR = {
+  en:{logoSub:"USED BOOKSTORE",topRight:"Used & Like New",all:"All",inStock:"in stock",newWord:"new",
+      footRight:"Ask the chat in the corner →",close:"Close / ✕",ask:"Ask the chat if it's worth it",
+      reserve:"Reserve via chat",open:"OPEN",prev:"Previous book",next:"Next book",
+      fallback:"We couldn't load the catalog right now.<br>Ask the chat in the corner — it checks the store for you.",
+      copiedQ:"Question copied — paste it in the chat in the corner 💬",
+      copiedR:"Request copied — paste it in the chat in the corner to reserve 💬",
+      askQ:t=>`Is it worth buying ${t} here, or new?`,
+      reserveQ:t=>`I'd like to reserve ${t}. Can you add it to the cart?`,
+      desc:(b,save)=>`At our used bookstore: <b>${brl(b.priceBRL)}</b>. A new copy goes for around <s>${brl(b.typicalNewPriceBRL)}</s> at the big stores — you save <b>${brl(save)} (−${esc(b.youSavePercent)}%)</b> with this ${esc(condName(b.condition))} copy. Ask the chat in the corner: it checks the catalog and compares on the spot, on your own AI account.`},
+  pt:{logoSub:"LIVRARIA SEBO",topRight:"Usados & Seminovos",all:"Todos",inStock:"em estoque",newWord:"novo",
+      footRight:"Pergunte ao chat no canto →",close:"Fechar / ✕",ask:"Perguntar ao chat se compensa",
+      reserve:"Reservar pelo chat",open:"ABRIR",prev:"Livro anterior",next:"Próximo livro",
+      fallback:"Não conseguimos carregar o catálogo agora.<br>Pergunte ao chat no canto da tela — ele consulta a loja por você.",
+      copiedQ:"Pergunta copiada — cole no chat no canto 💬",
+      copiedR:"Pedido copiado — cole no chat no canto pra reservar 💬",
+      askQ:t=>`Compensa comprar ${t} aqui ou novo?`,
+      reserveQ:t=>`Quero reservar ${t}. Pode adicionar no carrinho?`,
+      desc:(b,save)=>`Aqui no sebo: <b>${brl(b.priceBRL)}</b>. Um exemplar novo custa em torno de <s>${brl(b.typicalNewPriceBRL)}</s> nas grandes lojas — você economiza <b>${brl(save)} (−${esc(b.youSavePercent)}%)</b>, com o exemplar ${esc(condName(b.condition))}. Pergunte ao chat no canto: ele consulta o catálogo e compara na hora, na sua conta de IA.`}
+};
+const t = () => STR[lang];
+function applyLang(){
+  document.documentElement.lang = lang==="en" ? "en" : "pt-BR";
+  document.querySelectorAll('[data-i18n="logoSub"]').forEach(el=>el.textContent=t().logoSub);
+  $("topRight").textContent=t().topRight;
+  $("footRight").textContent=t().footRight;
+  $("dClose").textContent=t().close;
+  $("dAsk").textContent=t().ask;
+  $("dReserve").textContent=t().reserve;
+  $("cursorLabel").textContent=t().open;
+  $("prev").setAttribute("aria-label",t().prev);
+  $("next").setAttribute("aria-label",t().next);
+  $("fallback").innerHTML=t().fallback;
+  $("langToggle").textContent = lang==="en" ? "EN / PT" : "PT / EN";
+  if(N){ buildShelf(); buildTabs(); if(active>=0){setCaption(active,1); if(isOpen) fillDetail();} }
+}
+
 
 let books = [], N = 0, tapes = [];
 let H=0, ws=0, d=0, gap=0;
@@ -276,12 +326,12 @@ addEventListener("resize",()=>{measure();placeTab();});
 function coverHTML(b){
   const photo=b.coverUrl?`<div class="cv-photo-bg" style="background-image:url('${esc(b.coverUrl)}')"></div><div class="cv-photo" style="background-image:url('${esc(b.coverUrl)}')"></div><div class="cv-grad"></div>`:"";
   return `${photo}<div class="cv-in${b.coverUrl?" photo":""}">
-    <div class="genre">${esc(b.genre)}</div><div class="sun">☀</div>
+    <div class="genre">${esc(genreName(b.genre))}</div><div class="sun">☀</div>
     <div class="title">${esc(b.title)}</div>
     <div class="author">${esc(b.author)}</div>
-    <div class="cond">${esc(b.condition)} · ${esc(b.stock)} em estoque</div>
+    <div class="cond">${esc(condName(b.condition))} · ${esc(b.stock)} ${t().inStock}</div>
     <div class="pricebox"><div class="price">${brl(b.priceBRL)}</div>
-    <div class="vs"><s>${brl(b.typicalNewPriceBRL)} novo</s><span class="off">−${esc(b.youSavePercent)}%</span></div></div>
+    <div class="vs"><s>${brl(b.typicalNewPriceBRL)} ${t().newWord}</s><span class="off">−${esc(b.youSavePercent)}%</span></div></div>
   </div>`;
 }
 function spineHTML(b){
@@ -318,7 +368,7 @@ function buildTabs(){
   tabs.querySelectorAll("button").forEach(b=>b.remove());
   ["Todos",...genres].forEach(g=>{
     const btn=document.createElement("button");
-    btn.className="lbl"; btn.textContent=g; btn.dataset.genre=g;
+    btn.className="lbl"; btn.textContent=g==="Todos"?t().all:genreName(g); btn.dataset.genre=g;
     btn.addEventListener("click",()=>{
       const idx=g==="Todos"?0:books.findIndex(b=>b.genre===g);
       if(idx<0) return;
@@ -358,8 +408,8 @@ function swapLine(mask,html,dir){
 function setCaption(i,dir){
   const b=books[i];
   swapLine($("capTitle"),esc(b.title),dir);
-  swapLine($("capSub"),`${esc(b.author)} / ${esc(b.genre)}`,dir);
-  swapLine($("capPrice"),`${brl(b.priceBRL)} · novo <s>${brl(b.typicalNewPriceBRL)}</s> · <b>−${esc(b.youSavePercent)}%</b>`,dir);
+  swapLine($("capSub"),`${esc(b.author)} / ${esc(genreName(b.genre))}`,dir);
+  swapLine($("capPrice"),`${brl(b.priceBRL)} · ${t().newWord} <s>${brl(b.typicalNewPriceBRL)}</s> · <b>−${esc(b.youSavePercent)}%</b>`,dir);
   placeTab();
 }
 
@@ -426,10 +476,10 @@ function activeCoverRect(){
 }
 function fillDetail(){
   const b=books[active];
-  $("dSub").textContent=`${b.author} / ${b.genre}`;
+  $("dSub").textContent=`${b.author} / ${genreName(b.genre)}`;
   $("dTitle").textContent=b.title;
-  $("dMeta").textContent=`${b.genre} / ${b.condition} / ${b.stock} em estoque`;
-  $("dDesc").innerHTML=`Aqui no sebo: <b>${brl(b.priceBRL)}</b>. Um exemplar novo custa em torno de <s>${brl(b.typicalNewPriceBRL)}</s> nas grandes lojas — você economiza <b>${brl(b.typicalNewPriceBRL-b.priceBRL)} (−${esc(b.youSavePercent)}%)</b>, com o exemplar ${esc(b.condition)}. Pergunte ao chat no canto: ele consulta o catálogo e compara na hora, na sua conta de IA.`;
+  $("dMeta").textContent=`${genreName(b.genre)} / ${condName(b.condition)} / ${b.stock} ${t().inStock}`;
+  $("dDesc").innerHTML=t().desc(b,b.typicalNewPriceBRL-b.priceBRL);
   $("dNote").textContent="";
   const dc=$("dCover");
   dc.style.background=palette[active%palette.length];
@@ -471,12 +521,12 @@ function closeDetail(){
 }
 $("dClose").addEventListener("click",closeDetail);
 $("dAsk").addEventListener("click",()=>{
-  navigator.clipboard?.writeText(`Compensa comprar ${books[active].title} aqui ou novo?`);
-  $("dNote").textContent="Pergunta copiada — cole no chat no canto 💬";
+  navigator.clipboard?.writeText(t().askQ(books[active].title));
+  $("dNote").textContent=t().copiedQ;
 });
 $("dReserve").addEventListener("click",()=>{
-  navigator.clipboard?.writeText(`Quero reservar ${books[active].title}. Pode adicionar no carrinho?`);
-  $("dNote").textContent="Pedido copiado — cole no chat no canto pra reservar 💬";
+  navigator.clipboard?.writeText(t().reserveQ(books[active].title));
+  $("dNote").textContent=t().copiedR;
 });
 
 $("prev").addEventListener("click",()=>T=Math.round(T)-1);
@@ -531,6 +581,12 @@ addEventListener("pointerup",e=>{
   if(best&&bd<Math.max(60,ws)) T=Math.round(T+rel(best.v));
 });
 
+$("langToggle").addEventListener("click",()=>{
+  lang = lang==="en" ? "pt" : "en";
+  localStorage.setItem("sol-nascente-lang",lang);
+  applyLang();
+});
+applyLang();
 measure();
 requestAnimationFrame(frame);
 fetch("/api/catalog").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
