@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Livraria Sebo Sol Nascente — Londrina</title>
+<style>
+  :root { --paper:#faf6ee; --ink:#2b2118; --muted:#6b5a48; --line:#e5d9c5; --accent:#b3541e; --green:#2e7d32; }
+  * { box-sizing: border-box; }
+  body { font-family: Georgia, 'Times New Roman', serif; margin:0; background:var(--paper); color:var(--ink); }
+  header { background:linear-gradient(135deg,#3a2a1a,#6b4226); color:#fdf8ef; padding:56px 20px 44px; text-align:center; }
+  header h1 { margin:0; font-size:2.4rem; letter-spacing:.5px; }
+  header p { color:#e8d9c3; max-width:640px; margin:12px auto 0; line-height:1.55; }
+  .badge { display:inline-block; margin-top:18px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.35);
+           padding:6px 14px; border-radius:999px; font-size:.85rem; }
+  main { max-width:1080px; margin:0 auto; padding:36px 20px 80px; }
+  h2 { font-size:1.4rem; border-bottom:2px solid var(--line); padding-bottom:8px; }
+  .hint { color:var(--muted); line-height:1.6; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:18px; margin-top:20px; }
+  .book { background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; display:flex; flex-direction:column;
+          box-shadow:0 1px 4px rgba(60,40,20,.06); transition:transform .15s, box-shadow .15s; }
+  .book:hover { transform:translateY(-3px); box-shadow:0 8px 20px rgba(60,40,20,.14); }
+  .cover { height:150px; display:flex; flex-direction:column; justify-content:center; padding:16px; color:#fdf8ef; position:relative; }
+  .cover .t { font-size:1.05rem; font-weight:bold; line-height:1.3; }
+  .cover .a { font-size:.85rem; opacity:.85; margin-top:6px; font-style:italic; }
+  .off { position:absolute; top:10px; right:10px; background:var(--green); color:#fff; font-family:system-ui;
+         font-size:.75rem; font-weight:700; padding:3px 8px; border-radius:999px; }
+  .meta { padding:14px 16px 16px; display:flex; flex-direction:column; gap:4px; flex:1; }
+  .cond { font-size:.8rem; color:var(--muted); text-transform:capitalize; }
+  .prices { margin-top:auto; padding-top:8px; }
+  .new { color:#a08b74; text-decoration:line-through; font-size:.9rem; }
+  .ours { font-size:1.35rem; font-weight:bold; color:var(--accent); }
+  .save { font-size:.82rem; color:var(--green); font-weight:bold; }
+  .stock { font-size:.8rem; color:var(--muted); }
+  .ask { margin-top:10px; font-family:system-ui; font-size:.85rem; background:#fff; border:1px solid var(--accent);
+         color:var(--accent); border-radius:8px; padding:8px; cursor:pointer; }
+  .ask:hover { background:var(--accent); color:#fff; }
+  footer { text-align:center; color:var(--muted); font-size:.85rem; padding:24px; border-top:1px solid var(--line); }
+  code { background:#f1e8d8; padding:1px 6px; border-radius:4px; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
+        data-site-key="__SITE_KEY__" defer></script>
+</head>
+<body>
+<header>
+  <h1>☀️ Livraria Sebo Sol Nascente</h1>
+  <p>Livros usados e seminovos em Londrina. Pergunte ao chat no canto da tela: ele consulta
+     nosso catálogo de verdade e compara o preço com o de um exemplar novo nas grandes lojas.</p>
+  <span class="badge">A resposta roda na <strong>sua</strong> conta de IA, via AI Connect — a livraria não paga por resposta</span>
+</header>
+
+<main>
+  <h2>Prateleira de ofertas</h2>
+  <p class="hint">Experimente no chat: <em>“Está mais barato que nas outras lojas?”</em>,
+     <em>“Compensa comprar Código Limpo aqui ou novo?”</em>,
+     <em>“Quais as melhores ofertas de tecnologia?”</em></p>
+  <div class="grid" id="shelf"></div>
+</main>
+
+<footer>
+  Demo de integração: AI Connect + servidor MCP próprio (<code>/api/mcp</code>) com
+  <code>search_books</code>, <code>compare_price</code>, <code>best_deals</code> e <code>book_details</code>.
+  Preços do catálogo de exemplo.
+</footer>
+
+<aiconnect-chat variant="popup" mcp="/api/mcp"
+  system="Você é o atendente da Livraria Sebo Sol Nascente, um sebo em Londrina. Use as ferramentas para consultar o catálogo antes de afirmar preço, estoque ou condição — nunca invente. Quando perguntarem se está mais barato aqui ou se compensa comprar aqui, use compare_price e responda com os números: nosso preço, preço típico do novo, economia em reais e percentual, condição do exemplar e estoque. Seja honesto: se a economia for pequena ou a condição tiver marcas, diga. Responda no idioma do visitante."></aiconnect-chat>
+
+<script>
+const palette = ["#6b4226","#37505c","#5c374c","#2e5339","#7a3b2e","#3d348b","#8a6d1d","#274156"];
+const brl = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+fetch("/api/catalog").then(r=>r.json()).then(books=>{
+  document.getElementById("shelf").innerHTML = books
+    .sort((a,b)=>b.youSavePercent-a.youSavePercent)
+    .map((b,i)=>`
+    <article class="book">
+      <div class="cover" style="background:${palette[i%palette.length]}">
+        <span class="off">−${b.youSavePercent}% vs. novo</span>
+        <div class="t">${b.title}</div><div class="a">${b.author}</div>
+      </div>
+      <div class="meta">
+        <span class="cond">${b.condition} · ${b.genre}</span>
+        <div class="prices">
+          <span class="new">${brl(b.typicalNewPriceBRL)} novo</span><br>
+          <span class="ours">${brl(b.priceBRL)}</span>
+          <div class="save">você economiza ${brl(b.youSaveBRL)}</div>
+          <div class="stock">${b.stock} em estoque</div>
+        </div>
+        <button class="ask" onclick="navigator.clipboard?.writeText('Compensa comprar ${b.title.replace(/'/g,"")} aqui ou novo?');this.textContent='Pergunta copiada — cole no chat 💬'">
+          Perguntar ao chat se compensa
+        </button>
+      </div>
+    </article>`).join("");
+});
+</script>
+</body>
+</html>

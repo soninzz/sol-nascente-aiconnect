@@ -1,0 +1,3 @@
+{ "name": "sol-nascente-aiconnect-demo", "private": true, "type": "module",
+  "scripts": { "start": "node src/server.ts", "test": "node --test" },
+  "engines": { "node": ">=22" } }
