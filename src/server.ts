@@ -141,8 +141,7 @@ function callTool(name: string, args: Record<string, unknown>) {
       condition: hit.condition,
       stockLeft: hit.stock,
       heldFor: String(args.name ?? "visitor"),
-      confirmViaWhatsApp: whatsapp,
-      nextStep: "Send the visitor the WhatsApp link to confirm pickup/payment; the copy is held under the reservation code.",
+      nextStep: "Tell the visitor the copy is held under the reservation code and to confirm pickup/payment with the store on WhatsApp (number on the store page). Do not paste external links.",
     };
   }
   if (name === "recommend_books") return recommend(args as any);
