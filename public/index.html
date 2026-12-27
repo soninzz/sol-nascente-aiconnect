@@ -82,7 +82,8 @@
            font-size:calc(var(--H)*.024);padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:middle}
 
 
-  .cv-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+  .cv-photo-bg{position:absolute;inset:-12%;background-size:cover;background-position:center;filter:blur(18px) brightness(.55) saturate(1.1)}
+  .cv-photo{position:absolute;inset:0;background-size:contain;background-repeat:no-repeat;background-position:center}
   .cv-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,8,5,.88) 0%,rgba(10,8,5,.55) 26%,rgba(10,8,5,0) 52%)}
   .cv-in.photo{border-color:transparent;justify-content:flex-end}
   .cv-in.photo .genre,.cv-in.photo .sun,.cv-in.photo .author,.cv-in.photo .cond{display:none}
@@ -148,12 +149,12 @@
   .cursor .dot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;
                background:var(--ink);transition:transform .4s var(--ease)}
   .cursor .clabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
-                  font-family:var(--sans);font-weight:600;font-size:10px;line-height:1.25;letter-spacing:.1em;
+                  font-family:var(--sans);font-weight:600;font-size:8.5px;line-height:1.25;letter-spacing:.14em;
                   color:#fff;transform:scale(0);transition:transform .45s var(--ease)}
   .cursor.spine .ring{transform:scale(.72)}
   .cursor.btn .ring{transform:scale(.55)}
   .cursor.btn .dot{transform:scale(0)}
-  .cursor.open .ring{transform:scale(1.75);background:var(--cobalt);border-color:var(--cobalt)}
+  .cursor.open .ring{transform:scale(1.1);background:rgba(31,63,176,.92);border-color:rgba(255,255,255,.85);box-shadow:0 6px 18px rgba(20,16,10,.35)}
   .cursor.open .dot{transform:scale(0)}
   .cursor.open .clabel{transform:scale(1)}
 
@@ -273,7 +274,7 @@ function measure(){
 addEventListener("resize",()=>{measure();placeTab();});
 
 function coverHTML(b){
-  const photo=b.coverUrl?`<img class="cv-photo" src="${esc(b.coverUrl)}" alt="" loading="lazy" onerror="this.remove()"><div class="cv-grad"></div>`:"";
+  const photo=b.coverUrl?`<div class="cv-photo-bg" style="background-image:url('${esc(b.coverUrl)}')"></div><div class="cv-photo" style="background-image:url('${esc(b.coverUrl)}')"></div><div class="cv-grad"></div>`:"";
   return `${photo}<div class="cv-in${b.coverUrl?" photo":""}">
     <div class="genre">${esc(b.genre)}</div><div class="sun">☀</div>
     <div class="title">${esc(b.title)}</div>
@@ -419,8 +420,9 @@ function frame(now){
 }
 
 function activeCoverRect(){
-  const t=tapes.find(t=>Math.abs(rel(t.v))<.5);
-  return t?t.cv.getBoundingClientRect():null;
+  let best=null,bd=1e9;
+  for(const t of tapes){const dd=Math.abs(rel(t.v));if(dd<bd){bd=dd;best=t;}}
+  return best?best.cv.getBoundingClientRect():null;
 }
 function fillDetail(){
   const b=books[active];
@@ -443,7 +445,7 @@ function sheetAnim(from,to,dur){
 }
 function openDetail(){
   if(isOpen||active<0) return;
-  T=Math.round(T); fillDetail();
+  T=Math.round(T); s=T; active=((Math.round(s)%N)+N)%N; fillDetail();
   const rect=activeCoverRect(); if(!rect) return;
   const el=$("detail");
   el.style.visibility="visible";
@@ -506,8 +508,27 @@ addEventListener("pointermove",e=>{
   const btn=e.target.closest&&e.target.closest("button,a");
   $("cursor").classList.toggle("btn",!!btn&&!e.target.closest(".shelf"));
 });
-addEventListener("pointerup",()=>{
-  if(dragging){dragging=false;T=Math.round(T);setTimeout(()=>dragMoved=false,0);}
+addEventListener("pointerup",e=>{
+  if(!dragging) return;
+  const wasDrag=dragMoved;
+  dragging=false; T=Math.round(T);
+  setTimeout(()=>dragMoved=false,50);
+  if(wasDrag||isOpen||!N) return;
+  if(!(e.target.closest&&e.target.closest(".shelf"))) return;
+  // click by coordinates: center cover area opens, otherwise nearest spine glides
+  const rect=activeCoverRect();
+  if(rect&&e.clientX>=rect.left-8&&e.clientX<=rect.right+8&&e.clientY>=rect.top&&e.clientY<=rect.bottom){
+    openDetail(); return;
+  }
+  let best=null,bd=1e9;
+  for(const t of tapes){
+    if(t.el.style.visibility==="hidden") continue;
+    const r=t.sp.getBoundingClientRect();
+    if(e.clientY<r.top||e.clientY>r.bottom) continue;
+    const dd=Math.abs(e.clientX-(r.left+r.width/2));
+    if(dd<bd){bd=dd;best=t;}
+  }
+  if(best&&bd<Math.max(60,ws)) T=Math.round(T+rel(best.v));
 });
 
 measure();
