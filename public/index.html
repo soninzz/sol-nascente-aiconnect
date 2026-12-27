@@ -81,6 +81,14 @@
   .cv .off{display:inline-block;background:var(--cobalt);color:#fff;font-family:var(--sans);font-weight:600;
            font-size:calc(var(--H)*.024);padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:middle}
 
+
+  .cv-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+  .cv-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,8,5,.88) 0%,rgba(10,8,5,.55) 26%,rgba(10,8,5,0) 52%)}
+  .cv-in.photo{border-color:transparent;justify-content:flex-end}
+  .cv-in.photo .genre,.cv-in.photo .sun,.cv-in.photo .author,.cv-in.photo .cond{display:none}
+  .cv-in.photo .title{font-size:calc(var(--H)*.045);text-shadow:0 1px 8px rgba(0,0,0,.6)}
+  .dposter .cv-in.photo .title{font-size:clamp(20px,2.4vw,32px)}
+
   /* caption */
   .caption{position:fixed;left:0;right:0;top:calc(50% + var(--H)/2 + 30px);z-index:10;pointer-events:none;
            display:flex;flex-direction:column;align-items:center;gap:9px}
@@ -265,7 +273,8 @@ function measure(){
 addEventListener("resize",()=>{measure();placeTab();});
 
 function coverHTML(b){
-  return `<div class="cv-in">
+  const photo=b.coverUrl?`<img class="cv-photo" src="${esc(b.coverUrl)}" alt="" loading="lazy" onerror="this.remove()"><div class="cv-grad"></div>`:"";
+  return `${photo}<div class="cv-in${b.coverUrl?" photo":""}">
     <div class="genre">${esc(b.genre)}</div><div class="sun">☀</div>
     <div class="title">${esc(b.title)}</div>
     <div class="author">${esc(b.author)}</div>
